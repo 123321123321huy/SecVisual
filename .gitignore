@@ -1,0 +1,16 @@
+.DS_Store
+/build/
+/dist/
+/logs/
+/-*
+*.xcresult
+*.xcuserstate
+**/xcuserdata/
+.swiftpm/
+.build/
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.key
+*.pem

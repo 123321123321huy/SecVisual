@@ -1,0 +1,108 @@
+name: SecVisual
+options:
+  bundleIdPrefix: tech.huyluux
+settings:
+  base:
+    SWIFT_VERSION: 5.0
+    CODE_SIGNING_ALLOWED: NO
+packages:
+  SRP:
+    url: https://github.com/adam-fowler/swift-srp.git
+    exactVersion: 2.4.1
+targets:
+  SecVisualHost:
+    type: application
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Host
+      - path: Shared
+    dependencies:
+      - package: SRP
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.huyluux.SecVisualHost
+        INFOPLIST_FILE: Host/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: Host/PrivateDisplay.h
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  SecVisualReceiver:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Receiver
+      - path: Shared
+    dependencies:
+      - package: SRP
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.huyluux.SecVisualReceiver
+        INFOPLIST_FILE: Receiver/Info.plist
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  ReceiverUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Tests/ReceiverUITests.swift
+    dependencies:
+      - target: SecVisualReceiver
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.huyluux.SecVisualReceiverUITests
+        TEST_TARGET_NAME: SecVisualReceiver
+  HostLifecycleTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Tests/HostLifecycleTests.swift
+      - path: Tests/DonationTests.swift
+    dependencies:
+      - target: SecVisualHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.huyluux.SecVisualHostLifecycleTests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/SecVisualHost.app/Contents/MacOS/SecVisualHost
+        BUNDLE_LOADER: $(TEST_HOST)
+  ReceiverLifecycleTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: Tests/ReceiverLifecycleTests.swift
+    dependencies:
+      - target: SecVisualReceiver
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.huyluux.SecVisualReceiverLifecycleTests
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/SecVisualReceiver.app/SecVisualReceiver
+        BUNDLE_LOADER: $(TEST_HOST)
+  HostUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Tests/HostUITests.swift
+    dependencies:
+      - target: SecVisualHost
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tech.huyluux.SecVisualHostUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: SecVisualHost
+  SecureLinkCheck:
+    type: tool
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Research/SecureLinkCheck.swift
+      - path: Shared/SecureLink.swift
+      - path: Shared/Session.swift
+      - path: Shared/RuntimeTrace.swift
+    dependencies:
+      - package: SRP
